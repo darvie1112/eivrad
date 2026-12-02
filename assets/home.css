@@ -17,56 +17,86 @@ h2{letter-spacing:.005em;line-height:1.56}
 .home-products-heading h3{letter-spacing:.01em}
 
 /* 絵の下の小さな札 */
-.hero-plate figcaption,.about-plate figcaption{position:absolute;z-index:2;bottom:0;background:var(--paper);color:var(--muted);font-size:10px;line-height:1.6;letter-spacing:.08em;padding:9px 14px 7px}
+.about-plate figcaption{position:absolute;z-index:2;bottom:0;background:var(--paper);color:var(--muted);font-size:10px;line-height:1.6;letter-spacing:.08em;padding:9px 14px 7px}
 
 /* 最初の画面：左に言葉、右にこちらを見るモル */
-.hero-plate{position:relative;margin:0;overflow:hidden;background:#173a3a}
-.stage{position:absolute;inset:0}
-.stage img{width:100%;height:100%;object-fit:cover;object-position:40% 50%}
-.stage-eyes{display:none}
-.stage-on .stage{inset:auto;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
-.stage-on .stage img{width:1280px;height:720px;object-fit:fill}
-.stage-ready .stage-eyes{display:block;position:absolute;inset:0}
-/* 目は、絵から瞳だけを消した下絵の上で丸い瞳が動く。止まっている時は元の絵と同じに見える */
-.eye,.owl-eye{position:absolute;display:block;overflow:hidden;background:url(/assets/home/morunel-eyes.webp) 0 0/45.17px 128.54px no-repeat}
-.eye--l{left:269.47px;top:265.5px;width:45.17px;height:30.61px;background-position:0 0px;clip-path:polygon(4.53px 16.5px,9.53px 9.5px,15.53px 5.5px,23.53px 4px,32.53px 5px,37.53px 9.5px,40.53px 15.5px,38.53px 19.5px,34.53px 23.5px,27.53px 26.5px,19.53px 27.5px,12.53px 25.5px,8.53px 21.5px)}
-.eye--r{left:380.48px;top:294.58px;width:42.87px;height:35.96px;background-position:0 -30.61px;clip-path:polygon(5.52px 10.42px,11.52px 5.42px,18.52px 3.92px,26.52px 5.42px,33.52px 10.42px,38.52px 17.42px,39.02px 22.42px,34.52px 27.42px,28.52px 31.02px,21.52px 31.42px,15.52px 29.92px,10.52px 25.42px,7.52px 19.42px)}
-.owl-eye--l{left:640px;top:376.45px;width:30.62px;height:30.61px;background-position:0 -66.57px;clip-path:circle(14.6px at 14.9px 13.25px)}
-.owl-eye--r{left:691.29px;top:360.38px;width:31.39px;height:31.37px;background-position:0 -97.17px;clip-path:circle(14.6px at 12.91px 11.22px)}
-.eye-pupil{position:absolute;display:block;border-radius:50%;background:#090706;box-shadow:0 0 .8px #090706;will-change:transform}
-.eye-pupil:after{content:"";position:absolute;border-radius:50%;background:#f3ead9;box-shadow:0 0 .7px #f3ead9}
-.eye--l .eye-pupil{left:14.81px;top:1.97px;width:20.7px;height:20.7px}
-.eye--l .eye-pupil:after{left:5.02px;top:8.1px;width:3.98px;height:3.98px}
-.eye--r .eye-pupil{left:12.24px;top:4.05px;width:22.05px;height:22.05px}
-.eye--r .eye-pupil:after{left:4.85px;top:6.92px;width:4.33px;height:4.33px}
-.owl-eye--l .eye-pupil{left:6.36px;top:4.7px;width:17.09px;height:17.09px}
-.owl-eye--l .eye-pupil:after{left:4.95px;top:3.88px;width:3.72px;height:3.72px}
-.owl-eye--r .eye-pupil{left:3.35px;top:1.64px;width:19.08px;height:19.08px}
-.owl-eye--r .eye-pupil:after{left:6.06px;top:6.81px;width:3.58px;height:3.58px}
-/* まばたきは、同じ絵の「目を閉じたふたり」を一瞬だけ重ねる */
-.stage-shut{position:absolute;left:257.99px;top:252.5px;width:476.94px;height:164.51px;background:url(/assets/home/morunel-shut.webp) 0 0/100% 100% no-repeat;opacity:0;transition:opacity .06s linear}
-.is-blink .stage-shut{opacity:1}
+.hero-plate { margin: 0; min-width: 0; }
+.stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #b66e18; }
+.stage img { display: block; width: 100%; height: auto; }
+.hero-plate figcaption {
+  display: flex; align-items: baseline; justify-content: flex-end; gap: 12px;
+  padding: 8px 0 0; color: var(--ink); line-height: 1.4;
+}
+.hero-plate figcaption span { font-size: 10px; letter-spacing: .12em; }
+.hero-plate cite { font-family: Georgia, serif; font-weight: 400; font-size: 16px; }
 
-@media(min-width:1001px){
-  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);grid-template-rows:auto auto 1fr auto;column-gap:clamp(24px,4.5vw,64px);padding-top:0}
+.stage > canvas.home-eye {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage > canvas.home-eye { display: none; }
+}
+
+@media(min-width:901px){
+  .hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr auto;column-gap:clamp(24px,4.5vw,64px);padding-top:0}
   .hero-main{display:contents}
   .hero>.eyebrow{grid-area:1/1;padding-top:clamp(40px,6.5vh,72px)}
   .hero h1{grid-area:2/1;padding-top:30px;font-size:clamp(40px,5.3vw,78px)}
   .hero-intro{grid-area:3/1;justify-self:start;max-width:none;padding:24px 0 48px}
-  .hero-plate{grid-area:1/2/4/3;margin-right:calc(var(--edge)*-1);min-height:min(74vh,700px,58vw)}
-  .hero-plate figcaption{right:var(--edge)}
+  .hero-plate{grid-area:1/2/4/3;align-self:center;margin-block:32px}
+
   .hero-bottom{grid-area:4/1/5/3}
 }
-@media(max-width:1000px){
+@media(max-width:900px){
   .hero{display:flex;flex-direction:column;padding-top:0}
   .hero-main{display:contents}
-  .hero-plate{order:-1;margin-inline:calc(var(--edge)*-1);aspect-ratio:16/9}
-  .hero-plate figcaption{right:var(--edge)}
+  .hero-plate{order:-1;margin-inline:calc(var(--edge)*-1)}
+  .hero-plate figcaption{padding-inline:var(--edge)}
   .hero>.eyebrow{margin-top:28px}
   .hero h1{margin-top:18px}
-  .hero-intro{margin:24px 0 36px}
+  .hero-intro{max-width:none;margin:24px 0 36px}
 }
-@media(max-width:760px){.hero-plate{aspect-ratio:4/3}}
+
+
+.hero-intro .hero-description {
+  max-width: 31em;
+}
+.home-entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 24px;
+}
+.home-entry-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid var(--night);
+  color: var(--night);
+  font-size: 13px;
+  font-weight: 600;
+}
+.home-entry-links a:hover { background: #e8ece5; }
+.home-entry-links a:first-child { background: var(--night); color: var(--cream); }
+.home-entry-links a:first-child:hover { background: #21524a; }
+@media (min-width: 761px) and (max-width: 900px) {
+  .hero-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 16px 0 28px; }
+  .hero-intro .hero-description { margin: 0; }
+  .home-entry-links { order: -1; margin: 0; }
+}
+@media (max-width: 760px) {
+  .hero-intro { margin-top: 16px; }
+  .home-entry-links { order: -1; margin: 0 0 4px; }
+}
+@media (max-width: 350px) {
+  .home-entry-links { column-gap: 8px; }
+  .home-entry-links a { padding-inline: 12px; gap: 10px; }
+}
 
 /* 見出しが1文字ずつ着地する（読み込み時の、この画面で唯一の演出） */
 .kinetic .hero h1{visibility:hidden;animation:h1-safety 0s linear 1.2s forwards}
@@ -119,28 +149,51 @@ h2{letter-spacing:.005em;line-height:1.56}
 .kinetic .v,.kinetic .v-icon{will-change:transform,opacity}
 @media(max-height:480px){.kinetic .verse-block{padding:104px var(--gut) 12px;gap:10px}}
 
-/* MORUNEL：画面いっぱいの1枚。壁の余白に言葉を置く */
-.home-brand{position:relative;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;margin:62px calc(var(--edge)*-1) 0;padding:0;border-top:0;overflow:hidden;background:#3a2417}
-.home-brand-plate{grid-area:1/1/3/2;width:100%;height:100%;aspect-ratio:1672/860;object-fit:cover;object-position:50% 72%}
-.home-brand:after{content:"";grid-area:1/1/3/2;background:linear-gradient(90deg,rgba(38,20,10,.56),rgba(38,20,10,.28) 34%,rgba(38,20,10,0) 56%);pointer-events:none}
-.home-brand-name,.home-brand-copy{position:relative;z-index:1;padding-left:var(--edge);max-width:calc(var(--edge) + 430px)}
-.home-brand-name{grid-area:1/1;padding-top:clamp(28px,5vw,76px)}
-.home-brand-copy{grid-area:2/1;padding-top:16px}
-.home-brand,.home-brand .eyebrow,.home-brand h3>span,.home-brand-copy>p{color:var(--cream)}
-.home-brand h3{margin-top:14px;font-size:clamp(30px,3.4vw,46px)}
-.home-brand .text-link{border-bottom-color:rgba(245,240,228,.72)}
+/* MORUNEL：落ち着いた深緑の帯。PCは言葉と16:9作品を別カラム、スマホは16:9全景で並べる */
+.home-brand{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(28px,4vw,56px);align-items:center;margin:62px calc(var(--edge)*-1) 0;padding:clamp(40px,4.8vw,68px) var(--edge);border-top:0;background:#1c352f;color:var(--cream)}
+.home-brand-body{min-width:0}
+.home-brand .eyebrow{color:var(--cream-muted)}
+.home-brand h3{margin-top:14px;font-size:clamp(30px,3.2vw,44px);line-height:1.25;letter-spacing:.04em;color:var(--cream)}
+.home-brand h3>span{color:var(--cream-muted)}
+.home-brand-copy>p{margin-top:18px;font-size:14px;line-height:2;color:#e7ece4}
+.home-brand .text-link{margin-top:22px;color:var(--cream);border-bottom-color:rgba(245,240,228,.65)}
 .home-brand .text-link:hover{border-bottom-color:var(--cream)}
+.home-brand-figure{margin:0;min-width:0;background:#142722}
+.home-brand-plate{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.home-brand-caption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;padding:13px 18px;border-top:1px solid rgba(245,240,228,.12)}
+.home-brand-work{min-width:0}
+.home-brand-work>strong{display:block;font:italic 500 clamp(19px,1.7vw,24px)/1.25 Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:-.01em;color:var(--cream)}
+.home-brand-work>span{display:block;margin-top:3px;font-size:11px;line-height:1.5;letter-spacing:.03em;color:var(--cream-muted)}
+.home-brand-listen{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;border-bottom:1px solid rgba(245,240,228,.55);font-size:12px;letter-spacing:.04em;color:var(--cream);white-space:nowrap;transition:border-color .2s,transform .14s}
+.home-brand-listen>span{display:inline-block;font-size:16px;line-height:1}
+.home-brand-listen:hover{border-bottom-color:var(--cream)}
+.home-brand-listen:active{transform:translateY(1px)}
+@media(hover:hover){.home-brand-listen:hover>span{animation:arrow-pass .46s var(--ease)}}
 .home-brand :focus-visible{outline-color:var(--cream)}
+@media(max-width:800px){
+  .home-brand{grid-template-columns:1fr;gap:28px;padding:36px var(--edge) 40px}
+}
 @media(max-width:760px){
-  .home-brand{display:block;margin-top:40px;background:transparent}
-  .home-brand:after{display:none}
-  .home-brand-plate{height:auto;aspect-ratio:16/11;object-position:82% 60%}
-  .home-brand-name,.home-brand-copy{max-width:none;padding-inline:var(--edge)}
-  .home-brand-name{padding-top:24px}
-  .home-brand,.home-brand .eyebrow,.home-brand h3>span,.home-brand-copy>p{color:var(--ink)}
-  .home-brand .eyebrow,.home-brand h3>span,.home-brand-copy>p{color:var(--muted)}
-  .home-brand .text-link{border-bottom-color:#9a9e90}
-  .home-brand :focus-visible{outline-color:var(--ink)}
+  .home-brand{margin-top:40px;gap:24px;padding:32px var(--edge) 36px}
+  .home-brand h3{font-size:30px;margin-top:12px}
+  .home-brand-copy>p{margin-top:14px;font-size:13px;line-height:1.95}
+  .home-brand .text-link{margin-top:18px}
+  .home-brand-caption{padding:12px 14px;gap:6px 14px}
+}
+@media (max-width: 360px) {
+  .home-brand {
+    grid-template-columns: max-content minmax(0, 1fr); gap: 8px;
+    padding-block: 20px;
+  }
+  .home-brand-body, .home-brand-copy, .home-brand-figure, .home-brand-caption { display: contents; }
+  .home-brand-name, .home-brand-copy > p, .home-brand-plate, .home-brand-work { grid-column: 1 / -1; }
+  .home-brand-copy > p { margin-top: 0; }
+  .home-brand .text-link, .home-brand-listen { grid-row: 3; justify-self: start; margin: 0; gap: 5px; font-size: 12px; }
+  .home-brand .text-link { grid-column: 1; }
+  .home-brand-listen { grid-column: 2; }
+  .home-brand-plate { grid-row: 4; }
+  .home-brand-work { grid-row: 5; }
+
 }
 
 /* アプリの札：アプリのアイコンを、それぞれの色の面に置く。Deepcup だけ動く絵 */

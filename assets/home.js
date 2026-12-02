@@ -38,120 +38,276 @@
     }
   }
 
-  /* モルとトノルの目がカーソルを追う */
+  /* モルとトノルの目がカーソルを追う。座標はNO.33の原画（1600×900）上。 */
   if (stage && !still.matches) {
     const inner = stage.querySelector('.stage');
-    const eyes = [
-      { el: stage.querySelector('.eye--l .eye-pupil'), x: 294.6, y: 277.8, rx: 6, up: 3, down: 4 },
-      { el: stage.querySelector('.eye--r .eye-pupil'), x: 403.7, y: 309.6, rx: 6, up: 3, down: 4 },
-      { el: stage.querySelector('.owl-eye--l .eye-pupil'), x: 654.9, y: 389.7, rx: 3, up: 2, down: 2.5 },
-      { el: stage.querySelector('.owl-eye--r .eye-pupil'), x: 704.2, y: 371.6, rx: 3, up: 2, down: 2.5 },
-    ];
-    eyes.forEach((eye) => { eye.cx = 0; eye.cy = 0; });
-    const box = { s: 1, x: 0, y: 0 };
-    const fit = () => {
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
-      if (!w || !h) return;
-      /* モルの顔からトノルの翼までが必ず入る大きさで、ふたりを真ん中に置く */
-      const cover = Math.max(w / 1280, h / 720);
-      const s = Math.max(cover, Math.min(cover * 1.35, w / 620));
-      box.s = s;
-      box.x = clamp(w * 0.5 - 510 * s, w - 1280 * s, 0);
-      box.y = clamp(h * 0.5 - 395 * s, h - 720 * s, 0);
-      inner.style.transform = `translate(${box.x}px,${box.y}px) scale(${s})`;
-    };
-    const art = inner.querySelector('img');
-    /* 瞳を消した下絵まで読んでから目を出す。先に動くと元の瞳と二重に見える */
-    const patch = new Image();
-    patch.src = '/assets/home/morunel-eyes.webp';
-    new Image().src = '/assets/home/morunel-shut.webp';
-    const ready = () => {
-      if (art.complete && art.naturalWidth && patch.complete && patch.naturalWidth) stage.classList.add('stage-ready');
-    };
-    stage.classList.add('stage-on');
-    fit();
-    art.addEventListener('load', ready, { once: true });
-    patch.addEventListener('load', ready, { once: true });
-    ready();
-    new ResizeObserver(fit).observe(stage);
-
-    let seen = true;
-    let aim = null;
-    let frame = 0;
-    /* まばたきと視線は、操作のあとの5秒だけ。操作がなければ絵は静かに止まる */
-    let lively = performance.now() + 5000;
-    const stir = () => { lively = performance.now() + 5000; };
-    const awake = () => seen && performance.now() < lively;
-    const toStage = (cx, cy) => {
-      const r = stage.getBoundingClientRect();
-      return { x: (cx - r.left - box.x) / box.s, y: (cy - r.top - box.y) / box.s };
-    };
-    const step = () => {
-      frame = 0;
-      let moving = false;
-      eyes.forEach((eye) => {
-        let tx = 0;
-        let ty = 0;
-        if (aim) {
-          const dx = aim.x - eye.x;
-          const dy = aim.y - eye.y;
-          const d = Math.hypot(dx, dy) || 1;
-          const k = Math.min(1, d / 280);
-          tx = (dx / d) * k * eye.rx;
-          ty = (dy / d) * k * (dy < 0 ? eye.up : eye.down);
-        }
-        eye.cx += (tx - eye.cx) * 0.16;
-        eye.cy += (ty - eye.cy) * 0.16;
-        if (Math.abs(tx - eye.cx) + Math.abs(ty - eye.cy) > 0.04) moving = true;
-        eye.el.style.transform = `translate(${eye.cx.toFixed(2)}px,${eye.cy.toFixed(2)}px)`;
-      });
-      if (moving && awake()) frame = requestAnimationFrame(step);
-    };
-    const nudge = () => { if (!frame && seen) frame = requestAnimationFrame(step); };
-
-    lookAt = (target) => {
-      const r = target.getBoundingClientRect();
-      aim = toStage(r.left + r.width / 2, r.top + r.height / 2);
-      nudge();
-    };
-
-    window.addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse') return;
-      stir();
-      aim = toStage(event.clientX, event.clientY);
-      nudge();
-    }, { passive: true });
-    window.addEventListener('pointerdown', (event) => {
-      if (event.pointerType === 'mouse') return;
-      stir();
-      aim = toStage(event.clientX, event.clientY);
-      nudge();
-    }, { passive: true });
-    window.addEventListener('scroll', stir, { passive: true });
-
-    const blink = () => {
-      if (seen && performance.now() + 130 < lively) {
-        stage.classList.add('is-blink');
-        window.setTimeout(() => stage.classList.remove('is-blink'), 130);
-      }
-      window.setTimeout(blink, 2600 + Math.random() * 3800);
-    };
-    window.setTimeout(blink, 2400);
-
-    if (!hover.matches) {
-      /* 触って使う機器では、視線がゆっくり動く */
-      const wander = () => {
-        if (awake()) {
-          aim = { x: 330 + Math.random() * 560, y: 120 + Math.random() * 420 };
-          nudge();
-        }
-        window.setTimeout(wander, 2800 + Math.random() * 2400);
+    const art = inner?.querySelector('img');
+    const startEyes = () => {
+      if (!art || art.naturalWidth !== 1600 || art.naturalHeight !== 900 || still.matches) return;
+      // 座標と色は左右別。curve は閉眼線の両端と二次ベジェの制御点。
+      const shapes = [
+        { id: 'moru-l', x: 688, y: 333, w: 64, h: 46, cx: 36.2, cy: 17, r: 11.2, ink: '#020000',
+          iris: 'M16.5 24Q25 18 36 16.2Q46 15.5 54.5 18L54.5 22.5Q50 35.5 36 35.5Q22 35.5 16.5 24Z',
+          bounds: [[10,21,28],[14,17,31],[20,14,35],[28,11,39],[36,9,40],[44,9,38],[50,9,34],[55,10,29],[57,13,26]],
+          curve: [11,26.5,35,42.5,56,23.5], top: [24,2,13], bottom: [27,56,24] },
+        { id: 'moru-r', x: 858, y: 338, w: 65, h: 48, cx: 33.2, cy: 15.9, r: 12, ink: '#000001',
+          iris: 'M13 16.5Q23 14.8 34 17.5Q44 20.5 50.5 24.5L50.5 26.5Q44 35.5 32.5 35.2Q18 34.5 13 19.5Z',
+          bounds: [[14,9,30],[17,8,34],[23,7,38],[29,8,40],[35,10,40],[41,12,39],[48,15,35],[53,18,31],[56,21,28]],
+          curve: [11.5,19,33,44,54.5,26.5], top: [9,4,20], bottom: [26,55,27] },
+        { id: 'tono-l', x: 1122, y: 359, w: 50, h: 49, cx: 25.1, cy: 24.4, r: 9, ink: '#1c0500',
+          center: [24.5,25], skin: [226,205,174], curve: [10,27.5,24.5,34.5,39,27.5] },
+        { id: 'tono-r', x: 1192, y: 359, w: 51, h: 49, cx: 23.8, cy: 25.8, r: 8.9, ink: '#1a0300',
+          center: [24.2,26], skin: [225,205,173], curve: [10,28.5,24.2,35.5,38.5,28.5] },
+      ];
+      const mix = (a, b, t) => a + (b - a) * t;
+      const quad = (a, b, c, t) => mix(mix(a, b, t), mix(b, c, t), t);
+      const surface = (w, h) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        return canvas.getContext('2d');
       };
-      window.setTimeout(wander, 3000);
-    }
-    new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }).observe(stage);
+      const layers = document.createDocumentFragment();
+      const eyes = shapes.map((shape) => {
+        const { x, y, w, h, cx, cy, r, bounds } = shape;
+        const ctx = surface(w, h);
+        const canvas = ctx.canvas;
+        ctx.drawImage(art, x, y, w, h, 0, 0, w, h);
+        const rgba = ctx.getImageData(0, 0, w, h).data;
+        ctx.clearRect(0, 0, w, h);
+        const rgb = (px, py) => {
+          const i = 4 * (clamp(Math.round(py), 0, h - 1) * w + clamp(Math.round(px), 0, w - 1));
+          return rgba.subarray(i, i + 3);
+        };
+        const aperture = new Path2D(shape.iris || '');
+        if (shape.center) aperture.arc(...shape.center, 13.8, 0, 2 * Math.PI);
+        // 元の虹彩の環から色を採る。上瞼の影は補間に混ぜない。
+        const ring = [];
+        for (let i = 0; i < 32; i++) {
+          const angle = i * Math.PI / 16;
+          const sx = cx + (r + 2.5) * Math.cos(angle), sy = cy + (r + 2.5) * Math.sin(angle);
+          const color = rgb(sx, sy);
+          if (ctx.isPointInPath(aperture, sx, sy) && color[0] > color[2] + 22 && color[0] > 75) ring.push([sx, sy, color]);
+        }
+        const irisBase = surface(w, h), pupil = surface(w, h), lid = surface(w, h);
+        const basePixels = ctx.createImageData(w, h), pupilPixels = ctx.createImageData(w, h), lidPixels = ctx.createImageData(w, h);
+        const average = (x, y) => [0,1,2].map((c) => (rgb(x-1,y)[c] + 2*rgb(x,y)[c] + rgb(x+1,y)[c])/4);
+        const face = bounds?.map(([col, top, bottom]) => ({
+          col, top, bottom, above: average(col, top - 3), below: average(col, bottom + 3),
+        }));
+        const put = (pixels, i, color, alpha) => {
+          pixels.data.set(color, i); pixels.data[i + 3] = 255 * clamp(alpha, 0, 1);
+        };
+        for (let col = 0; col < w; col++) {
+          const at = face?.findIndex((p) => p.col >= col + 0.5);
+          const a = at > 0 && face[at - 1], b = at > 0 && face[at];
+          const t = a ? (col + 0.5 - a.col) / (b.col - a.col) : 0;
+          for (let row = 0; row < h; row++) {
+            const i = (row * w + col) * 4, px = col + 0.5, py = row + 0.5;
+            const d = Math.hypot(px - cx, py - cy);
+            if (d < r + 1.6) {
+              const color = [0, 0, 0];
+              let weights = 0;
+              for (const [sx, sy, sample] of ring) {
+                const weight = 1 / (2 + (sx-px)**2 + (sy-py)**2)**2;
+                weights += weight;
+                for (let c = 0; c < 3; c++) color[c] += sample[c] * weight;
+              }
+              put(basePixels, i, color.map((v) => v / weights), r + 1.6 - d);
+              const visible = ctx.isPointInPath(aperture, px, py);
+              put(pupilPixels, i, visible ? rgb(col, row) : [2,1,1], r + 0.55 - d);
+            }
+            if (a) {
+              if (shape.id === 'moru-l' && row < 8) continue; // 上瞼の二重線を保護。
+              const top = mix(a.top, b.top, t), bot = mix(a.bottom, b.bottom, t);
+              const depth = clamp((py - top) / (bot - top), 0, 1);
+              const color = [0,1,2].map((c) => mix(mix(a.above[c], b.above[c], t), mix(a.below[c], b.below[c], t), depth));
+              const side = clamp(Math.min(px - face[0].col, face.at(-1).col - px) / 2.5, 0, 1);
+              const edge = Math.min(py - top, bot - py);
+              // 黒線の外側に焼き込まれた明るい縁だけを、隣接する毛色につなぐ。
+              const bright = rgb(col, row)[0] - color[0];
+              const fringe = clamp((bright - 4) / 10, 0, 1) * clamp(edge + 3.2, 0, 1);
+              put(lidPixels, i, color, side * Math.max(clamp(edge + 0.5, 0, 1), fringe));
+            } else if (shape.center) {
+              const [ox, oy] = shape.center;
+              const radius = Math.hypot(px - ox, py - oy);
+              // 本体は半径18.3。実画像に残る白いAAのみ、外枠の直近でなじませる。
+              const bright = rgb(col, row)[1] - shape.skin[1];
+              const fringe = clamp((bright - 3)/7, 0, 1) * clamp(20 - radius, 0, 1);
+              const inside = px >= (shape.id === 'tono-l' ? 6 : 5) && px < 43.9 && py >= 6 && py < 45;
+              if (inside) put(lidPixels, i, shape.skin, Math.max(18.3 - radius, fringe));
+            }
+          }
+        }
+        irisBase.putImageData(basePixels, 0, 0);
+        pupil.putImageData(pupilPixels, 0, 0);
+        lid.putImageData(lidPixels, 0, 0);
+        canvas.className = 'home-eye';
+        canvas.dataset.eye = shape.id;
+        canvas.setAttribute('aria-hidden', 'true');
+        Object.assign(canvas.style, { left: x / 16 + '%', top: y / 9 + '%', width: w / 16 + '%', height: h / 9 + '%' });
+        layers.append(canvas);
+        // 連続する上下のまぶた。両側は同じ閉眼曲線で合流する。
+        const edges = [];
+        for (let i = 0; i <= 24; i++) {
+          const angle = Math.PI * i / 24, u = (1 - Math.cos(angle)) / 2;
+          const [lx, ly, qx, qy, rx, ry] = shape.curve;
+          const endX = quad(lx, qx, rx, u), endY = quad(ly, qy, ry, u);
+          if (shape.center) {
+            const [ox, oy] = shape.center;
+            const rise = 18.3 * Math.sin(angle);
+            edges.push([ox - 18.3 * Math.cos(angle), oy - rise, oy + rise, endX, endY]);
+          } else {
+            edges.push([endX, quad(...shape.top, u), quad(...shape.bottom, u), endX, endY]);
+          }
+        }
+        return { ...shape, ctx, aperture, irisBase: irisBase.canvas, pupil: pupil.canvas, lid: lid.canvas, edges, dx: 0, dy: 0 };
+      });
+      inner.append(layers);
+      stage.classList.add('stage-ready');
+
+      const paint = (eye, blink) => {
+        const { ctx, w, h } = eye;
+        ctx.clearRect(0, 0, w, h);
+        if (eye.dx || eye.dy) {
+          ctx.save();
+          ctx.clip(eye.aperture);
+          ctx.drawImage(eye.irisBase, 0, 0);
+          ctx.drawImage(eye.pupil, eye.dx, eye.dy);
+          ctx.restore();
+        }
+        if (!blink) return;
+        const upper = new Path2D(), lower = new Path2D(), mask = new Path2D();
+        const opening = eye.edges.map(([x, top, bot, endX, endY]) => [
+          mix(x, endX, blink), mix(top, endY, blink), mix(bot, endY, blink),
+        ]);
+        // 虹彩はそのまま残し、上下の連続した曲線で囲む開口部だけを抜く。
+        mask.rect(0, 0, w, h);
+        opening.forEach(([x, a, b], i) => {
+          const op = i ? 'lineTo' : 'moveTo';
+          upper[op](x, a); lower[op](x, b); mask[op](x, a);
+        });
+        for (let i = opening.length - 1; i >= 0; i--) mask.lineTo(opening[i][0], opening[i][2]);
+        mask.closePath();
+        ctx.save();
+        ctx.clip(mask, 'evenodd');
+        ctx.drawImage(eye.lid, 0, 0);
+        ctx.restore();
+        ctx.save();
+        if (eye.bounds) {
+          ctx.beginPath();
+          ctx.rect(eye.bounds[0][0], 0, eye.bounds.at(-1)[0] - eye.bounds[0][0], h);
+          ctx.clip();
+        } else {
+          ctx.beginPath(); ctx.arc(...eye.center, 18.3, 0, 2*Math.PI); ctx.clip();
+        }
+        ctx.strokeStyle = eye.ink;
+        ctx.lineWidth = eye.iris ? 2.6 : 2.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = Math.min(1, blink * 3);
+        ctx.stroke(upper);
+        if (eye.center && blink < 1) {
+          ctx.globalAlpha *= Math.min(1, 4 * (1-blink)) * 0.85;
+          ctx.lineWidth = 1.7;
+          ctx.stroke(lower);
+        }
+        ctx.restore();
+      };
+
+      let visible = true, aim = null, frame = 0, blinkStart = null;
+      let until = 0, sleepTimer = 0, blinkTimer = 0, previous = 0;
+      const stop = () => {
+        clearTimeout(sleepTimer);
+        clearTimeout(blinkTimer);
+        cancelAnimationFrame(frame);
+        frame = sleepTimer = blinkTimer = until = previous = 0;
+        aim = blinkStart = null;
+        stage.classList.remove('is-blink');
+        for (const eye of eyes) {
+          eye.dx = eye.dy = 0;
+          eye.ctx.clearRect(0, 0, eye.w, eye.h);
+        }
+      };
+      const sleep = () => {
+        if (performance.now() >= until) stop();
+        else sleepTimer = setTimeout(sleep, until - performance.now());
+      };
+      const draw = (now) => {
+        frame = 0;
+        if (!visible || document.hidden || still.matches || now >= until) { stop(); return; }
+        const rate = 1 - Math.exp(-clamp(now - previous, 1, 60) / 52);
+        previous = now;
+        const elapsed = blinkStart === null ? -1 : Math.max(0, now - blinkStart);
+        const blinking = elapsed >= 0 && elapsed < 265;
+        stage.classList.toggle('is-blink', blinking);
+        if (elapsed >= 265) blinkStart = null;
+        let moving = false;
+        for (const eye of eyes) {
+          const dx = aim ? aim.x - eye.x - eye.cx : 0;
+          const dy = aim ? aim.y - eye.y - eye.cy : 0;
+          const distance = Math.max(160, Math.hypot(dx, dy));
+          const tx = dx / distance * (eye.iris ? 1.8 : 2.0);
+          const ty = dy / distance * (eye.iris ? 0.65 : 1.25);
+          const near = Math.abs(eye.dx - tx) + Math.abs(eye.dy - ty) < 0.025;
+          eye.dx = near ? tx : eye.dx + (tx - eye.dx) * rate;
+          eye.dy = near ? ty : eye.dy + (ty - eye.dy) * rate;
+          moving ||= !near;
+          const phase = elapsed - (eye.iris ? 0 : 95);
+          const close = phase < 0 ? 0 : clamp(Math.min(phase / 55, (165 - phase) / 82), 0, 1);
+          paint(eye, close);
+        }
+        if (moving || blinking) frame = requestAnimationFrame(draw);
+      };
+      const scheduleFrame = () => {
+        if (!frame) frame = requestAnimationFrame(draw);
+      };
+      const blink = () => {
+        blinkTimer = 0;
+        if (until - performance.now() < 270 || document.hidden || !visible || still.matches) return;
+        blinkStart = performance.now();
+        scheduleFrame();
+        blinkTimer = setTimeout(blink, 3100 + Math.random() * 1600);
+      };
+      const wake = () => {
+        if (!visible || document.hidden || still.matches) return false;
+        until = performance.now() + 5000;
+        if (!sleepTimer) sleepTimer = setTimeout(sleep, 5000);
+        if (!blinkTimer) blinkTimer = setTimeout(blink, 2100 + Math.random() * 550);
+        return true;
+      };
+      const point = (x, y) => {
+        const r = art.getBoundingClientRect();
+        if (!r.width || !r.height || !wake()) return;
+        aim = { x: (x - r.left) / r.width * 1600, y: (y - r.top) / r.height * 900 };
+        scheduleFrame();
+      };
+      lookAt = (target) => {
+        const r = target.getBoundingClientRect();
+        point(r.left + r.width / 2, r.top + r.height / 2);
+      };
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'mouse') point(e.clientX, e.clientY);
+      }, { passive: true });
+      inner.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse') point(e.clientX, e.clientY);
+      }, { passive: true });
+      window.addEventListener('pointerout', (e) => {
+        if (!e.relatedTarget && e.pointerType === 'mouse' && until) { aim = null; scheduleFrame(); }
+      }, { passive: true });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+      still.addEventListener('change', stop);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          if (!visible) stop();
+        }).observe(art);
+      }
+      wake();
+    };
+    if (art && typeof art.decode === 'function') art.decode().then(startEyes).catch(() => {});
   }
+
 
   /* 動く言葉：スクロールの位置で3拍を進める */
   const verse = document.querySelector('[data-verse]');
