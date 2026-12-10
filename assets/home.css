@@ -237,6 +237,13 @@ h2{letter-spacing:.005em;line-height:1.56}
   .home-product-visual--icon img{width:44%}
 }
 @media(max-width:560px){.home-product-list--four{grid-template-columns:1fr}}
+/* 札が3枚の並び（2026-12-10）：横幅 761px 以上は3列のまま並べる。761〜1180px は、4列の時と同じく小さい見出しを縦に積み、絵は縦長のまま */
+@media(min-width:761px) and (max-width:1180px){
+  .home-product-list--three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .home-product-list--three .home-product-meta{display:grid;justify-content:start;gap:3px}
+  .home-product-list--three .home-product-visual{aspect-ratio:4/5}
+  .home-product-list--three .home-product-visual--icon img{width:60%}
+}
 
 /* お問い合わせ：夜の色で締める */
 .contact{background:var(--night);color:var(--cream);overflow:hidden}
