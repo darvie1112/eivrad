@@ -1,0 +1,3 @@
+# GitHub Pages の公開から外す物。worker/ はお問い合わせの受付の部品（配信は Cloudflare 側）で、サイトの表示には使わない。
+exclude:
+  - worker

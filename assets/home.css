@@ -277,3 +277,5 @@ h2{letter-spacing:.005em;line-height:1.56}
 .home-product:active{transform:scale(.992)}
 .loop-toggle:active{transform:scale(.94)}
 @media print{.verse{display:none}.kinetic .hero h1{visibility:visible;animation:none}.ch{animation:none}}
+/* 事業の欄は2つ（2026-12-23 にアプリ開発の紹介を外した） */
+@media(min-width:761px){.services{grid-template-columns:repeat(2,1fr)}}
